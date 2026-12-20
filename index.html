@@ -222,6 +222,17 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .nudge .btn:not(.btn-dark) { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .7); color: #FFFFFF; }
 .nudge button:focus-visible { outline-color: #FFFFFF; }
 
+/* ---------- 처음 온 사람용 사용법 카드 ---------- */
+.intro { margin-top: 16px; padding: 16px 16px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); min-width: 0; animation: nudgeSwap .32s var(--ease) both; }
+.intro-title { margin: 0 0 10px; font-size: .9rem; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; color: var(--ink); }
+.intro-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.intro-list li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.intro-tags { flex: 0 0 auto; display: inline-flex; gap: 4px; }
+.intro-tags .status-tag { margin-top: 0; }
+.intro-desc { flex: 1 1 auto; min-width: 0; font-size: .84rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
+.intro-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.foot-links { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; }
+
 /* ---------- 탭·컨트롤·검색 ---------- */
 .tabs {
   display: flex; flex-wrap: nowrap; align-items: center; gap: 5px;
@@ -711,6 +722,16 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 <main class="page">
   <section class="nudge-wrap" id="nudge" hidden aria-label="오래 묵은 영감"></section>
 
+  <section class="intro" id="intro" hidden aria-labelledby="introTitle">
+    <h2 class="intro-title" id="introTitle">할망수첩은 이렇게 써요</h2>
+    <ul class="intro-list">
+      <li><span class="intro-tags"><span class="status-tag status-tag--yeonggam">영감</span></span><span class="intro-desc">떠오른 생각을 한 줄로 담아 두기</span></li>
+      <li><span class="intro-tags"><span class="status-tag status-tag--halmang">할망</span></span><span class="intro-desc">츄라이를 누르면 실행 시작! 기간·할 일을 채워요</span></li>
+      <li><span class="intro-tags"><span class="status-tag status-tag--heunghal">흥할</span><span class="status-tag status-tag--manghal">망할</span></span><span class="intro-desc">해 보고 결산. 망한 건 보따리에서 회고하고 다시 꺼내요</span></li>
+    </ul>
+    <div class="intro-actions"><button type="button" class="btn btn-dark" data-action="close-intro">알겠어요</button></div>
+  </section>
+
   <nav class="tabs" id="tabs" aria-label="메모 상태">
     <button type="button" class="tab" data-action="filter" data-filter="all" aria-pressed="true">보따리<span class="count" data-count="all">0</span></button>
     <button type="button" class="tab" data-action="filter" data-filter="yeonggam" aria-pressed="false">영감<span class="count" data-count="yeonggam">0</span></button>
@@ -755,7 +776,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
         <button type="button" class="btn" data-action="reset-cancel">취소</button>
       </div>
     </div>
-    <button type="button" class="install-link" id="installLink" data-action="open-install" hidden>홈 화면에 앱처럼 추가하기</button>
+    <div class="foot-links">
+      <button type="button" class="install-link" data-action="open-intro">할망수첩 사용법</button>
+      <button type="button" class="install-link" id="installLink" data-action="open-install" hidden>홈 화면에 앱처럼 추가하기</button>
+    </div>
   </footer>
 </main>
 
@@ -3598,6 +3622,17 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     }, 900);
   }
 
+  /* 처음 온 사람용 사용법 카드: 한 번 보여 주고, 닫으면 푸터 '할망수첩 사용법'으로 다시 연다 */
+  var INTRO_KEY = 'halmang_intro_seen';
+  function setupIntro() { $('intro').hidden = !!lsGet(INTRO_KEY); }
+  function closeIntro() { lsSet(INTRO_KEY, String(Date.now())); $('intro').hidden = true; }
+  function openIntro() {
+    var el = $('intro');
+    el.hidden = false;
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); }
+  }
+
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
@@ -3682,6 +3717,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
         break;
       }
       case 'open-install': openInstall(); break;
+      case 'open-intro': openIntro(); break;
+      case 'close-intro': closeIntro(); break;
       case 'close-install': closeInstall(); break;
       case 'install-prompt': installPrompt(); break;
       case 'install-copy': installCopy(); break;
@@ -3810,6 +3847,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     setupLongPress();
     render();
     applyBrandPhoto();
+    setupIntro();
     setupInstall();
     registerServiceWorker();
   }
