@@ -1402,39 +1402,32 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       return n;
     }
     return [
-      seed('seed1', '퇴근길에 스케이트보드 타는 할머니 영상에 BGM 입혀 릴스로 올려 보기', 'yeonggam', ago(6), {
-        link: 'https://www.youtube.com/results?search_query=skateboard+grandma'
+      seed('seed1', '폰 사진첩에만 쌓이는 반려생활, 기록 콘텐츠로 꺼내 보기', 'yeonggam', ago(9), {
+        link: 'https://www.instagram.com/explore/tags/반려일상/'
       }),
-      seed('seed2', '동네 카페 사장님 인터뷰를 ‘가게 이름 유래’ 카드뉴스로 정리해 보기', 'yeonggam', ago(2)),
-      seed('seed3', '스케이트보드 할머니 영상 15초로 잘라 자막 넣어 보기', 'halmang', ago(1), {
-        goal: '15초 릴스 한 편 완성해서 올려 보기',
+      seed('seed2', '후암동에서 보낸 8년, 골목 하나하나를 다른 사람과 나누는 게임으로 만들어 보기', 'yeonggam', ago(6)),
+      seed('seed3', '잊어버리기 아까운 우리 집 레시피, 차곡차곡 기록해서 아카이빙 채널로 키워 보기', 'yeonggam', ago(2)),
+      seed('seed4', '폰 메모장과 노트에 흩어진 아이디어, 한곳에 모아 정리하는 서비스 만들기', 'halmang', ago(3), {
+        goal: '간단한 구상노트 서비스 만들고 직접 써 보기',
         startDate: addDaysKey(tKey, -2),
         endDate: addDaysKey(tKey, 5),
         todos: [
-          { id: 'sd_t1_' + sfx, text: '캡컷에서 앞 15초만 잘라내기', done: true },
-          { id: 'sd_t2_' + sfx, text: '할머니 말투 그대로 자막 넣기', done: false },
-          { id: 'sd_t3_' + sfx, text: 'BGM 고르고 릴스로 저장하기', done: false }
+          { id: 'sd_t1_' + sfx, text: '메모장·카톡 나에게 보내기·노트에 흩어진 아이디어 한곳에 모으기', done: true },
+          { id: 'sd_t2_' + sfx, text: '아이디어 단계 정하기: 영감 → 할망 → 흥할·망할', done: false },
+          { id: 'sd_t3_' + sfx, text: '링크로 열리게 만들어서 친구 세 명에게 보내 보기', done: false }
         ],
         references: [
-          { id: 'sd_r1_' + sfx, type: 'link', url: 'https://www.capcut.com/tools/auto-captions', label: 'capcut.com' }
+          { id: 'sd_r1_' + sfx, type: 'link', url: 'https://web.dev/learn/pwa/', label: 'web.dev' }
         ],
-        planNote: '인스타그램 릴스 참고 · 자막은 손글씨체, 촬영용 조명 없이 자연광으로'
+        planNote: '준비물: 메모장 캡처, 카톡 나에게 보내기 기록, 노트 사진\n참고: 앱 설치 없이 홈 화면에 추가되는 웹앱(PWA)'
       }),
-      seed('seed4', '점심시간 5분 스트레칭 챌린지 시작해 보기', 'heunghal', ago(4), {
-        goal: '점심 먹고 5분 목 돌리기',
-        reaction: '팀원 두 명이 내일도 하자고 했어요'
+      seed('seed5', '흑백이던 할망 사진에 컬러 입혀서 수첩 분위기 바꿔 보기', 'heunghal', ago(1), {
+        goal: '컬러 시안 3개 뽑고 하나 골라 적용하기',
+        reaction: 'C안 · 사진 투명도 90%로 확정! 만든 사람 왈 “내가 만들었지만 너무 좋다”'
       }),
-      seed('seed5', '매일 아침 커피 대신 차 마시기', 'manghal', ago(5), {
-        foldReason: '이틀 만에 두통이 와서 일단 접었어요',
-        statusChangedAt: ago(4),
-        lacks: ['계획'],
-        lackNote: '하루아침에 커피를 딱 끊어 버렸어요',
-        improve: '2주 동안 커피를 반 잔씩 줄이면서 차로 바꿔 보기',
-        retroAt: ago(3)
-      }),
-      seed('seed6', '주말마다 동네 빵집 한 곳씩 가서 빵 지도 만들기', 'manghal', ago(3), {
-        foldReason: '주말마다 시간 내기가 어려워서 접었어요',
-        statusChangedAt: ago(2)
+      seed('seed6', '생체실험 개시: 내 몸 내 살 바디챌린지', 'manghal', ago(100), {
+        foldReason: '헬스장 등록하고 3개월째 출석 0회… 자선 기부자로 마무리',
+        statusChangedAt: ago(5)
       })
     ];
   }
