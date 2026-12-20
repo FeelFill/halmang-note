@@ -4,7 +4,7 @@
  * - 메모 데이터는 여기 저장하지 않는다(메모는 기기 localStorage에만 있음).
  * 앱 파일을 바꿔 다시 배포할 때는 VERSION 숫자를 올려 주세요.
  */
-var VERSION = 'halmang-v11';
+var VERSION = 'halmang-v12';
 var FONT_CACHE = 'halmang-fonts-v1';
 var CORE = [
   './',
