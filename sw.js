@@ -4,7 +4,7 @@
  * - 메모 데이터는 여기 저장하지 않는다(메모는 기기 localStorage에만 있음).
  * 앱 파일을 바꿔 다시 배포할 때는 VERSION 숫자를 올려 주세요.
  */
-var VERSION = 'halmang-v16';
+var VERSION = 'halmang-v17';
 var FONT_CACHE = 'halmang-fonts-v1';
 var CORE = [
   './',
@@ -30,7 +30,8 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== FONT_CACHE; })
+      // 같은 주소(feelfill.github.io)의 다른 앱(필노트 등) 캐시는 지우지 않도록 'halmang-'으로 시작하는 캐시만 정리한다
+      return Promise.all(keys.filter(function (k) { return k.indexOf('halmang-') === 0 && k !== VERSION && k !== FONT_CACHE; })
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
