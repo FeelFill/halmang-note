@@ -318,6 +318,11 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 
 /* ---------- 상세 본문 ---------- */
 .capture-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: .76rem; line-height: 1.4; color: var(--ink-3); }
+.try-pair { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; gap: 6px; }
+.try-pair .pill { justify-content: center; }
+.pill-btn { position: relative; font-family: var(--font-body); cursor: pointer; transition: transform .08s ease; }
+.pill-btn::before { content: ''; position: absolute; inset: -12px -3px; } /* 보이는 크기는 배지 그대로, 누르는 영역은 44px */
+.pill-btn:active { transform: scale(.96); }
 .field-lines { display: flex; flex-direction: column; gap: 4px; }
 .field-line { margin: 0; font-size: .82rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
 .field-line b { margin-right: 7px; font-size: .72rem; font-weight: 600; color: var(--ink-3); }
@@ -756,7 +761,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     <div class="photo-sheet-head">
       <div>
         <h2 class="photo-sheet-title" id="startTitle">실행 시작</h2>
-        <p class="photo-sheet-sub">실천 기간을 정하고, 어떤 모습으로 만들지 한 줄로 적어 보세요.</p>
+        <p class="photo-sheet-sub">실천 기간을 정하고, 나의 영감을 어떤 모습으로 꺼낼지 적어보세요.</p>
       </div>
     </div>
     <p class="start-memo" id="startMemoText"></p>
@@ -1593,8 +1598,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   function memoBodyHtml(n) {
     var h = '';
     if (n.status === 'yeonggam') {
+      // 추라이는 '묵히는 중' 배지 옆에 같은 너비로 나란히(검은 배지형 버튼)
       h += '<div class="capture-line"><span>' + esc(captureStamp(n.createdAt)) + '</span>' +
-        '<span class="pill pill--muted age-badge">' + esc(agingInfo(n).label) + '</span></div>';
+        '<span class="try-pair"><span class="pill pill--muted age-badge">' + esc(agingInfo(n).label) + '</span>' +
+        '<button type="button" class="pill pill--dark pill-btn" data-action="transition" data-to="halmang">추라이</button></span></div>';
       h += attachmentsHtml(n);
       h += fieldLinesHtml(n, ['goal', 'reaction', 'foldReason']);
     } else if (n.status === 'halmang') {
@@ -1607,7 +1614,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       h += fieldLinesHtml(n, ['goal', 'reaction', 'foldReason'].filter(function (k) { return k !== rc.field; }));
       h += reflectHtml(n, rc);
     }
-    h += transitionsHtml(n);
+    if (n.status !== 'yeonggam') h += transitionsHtml(n); // 영감의 추라이는 위 배지 줄로 옮김
     h += similarHtml(n);
     return h;
   }
