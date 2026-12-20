@@ -474,6 +474,11 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .bag-text { margin: 12px 0 0; font-size: 1rem; font-weight: 500; line-height: 1.55; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
 .bag-meta { margin: 7px 0 0; font-size: .78rem; line-height: 1.55; color: var(--ink-3); word-break: keep-all; overflow-wrap: anywhere; }
 .bag-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.bag-retro { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); display: flex; flex-direction: column; gap: 3px; }
+.bag-retro p { margin: 0; font-size: .8rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
+.bag-retro b { margin-right: 6px; font-size: .72rem; font-weight: 600; color: var(--ink-3); }
+.bag-insight { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: .78rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.bag-insight b { margin-right: 6px; font-size: .72rem; font-weight: 700; color: var(--ink-3); }
 
 /* ---------- 빈 상태 ---------- */
 .empty { padding: 34px 10px; border-top: 1px solid var(--line); text-align: center; font-size: .86rem; line-height: 1.7; color: var(--ink-2); word-break: keep-all; }
@@ -572,6 +577,21 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .start-label { font-size: .76rem; font-weight: 700; line-height: 1.35; color: var(--ink-2); letter-spacing: .01em; }
 .start-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
 .sheet-error { margin: 0; font-size: .78rem; line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
+
+/* ---------- 다시 풀어보기(회고) 시트 ---------- */
+.lack-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.lack-chip {
+  min-height: 44px; padding: 0 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink-2);
+  font-size: .84rem; font-weight: 600; line-height: 1.2; white-space: nowrap;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.lack-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+.start-hint { font-weight: 500; color: var(--ink-3); }
+.start-retro {
+  margin: 0; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 10px;
+  display: flex; flex-direction: column; gap: 2px; font-size: .8rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere;
+}
+.start-retro b { font-size: .72rem; font-weight: 700; color: var(--ink-3); }
 
 /* ---------- 확대 모달 ---------- */
 .zoom-panel { width: min(100%, 560px); max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -765,6 +785,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       </div>
     </div>
     <p class="start-memo" id="startMemoText"></p>
+    <div class="start-retro" id="startRetro" hidden></div>
     <div class="start-field">
       <span class="start-label">실천 기간</span>
       <div class="date-grid">
@@ -787,6 +808,48 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     <div class="start-actions">
       <button type="button" class="sheet-btn sheet-btn--dark" data-action="confirm-start">할망 시작하기</button>
       <button type="button" class="sheet-btn sheet-btn--quiet" data-action="close-start">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 다시 풀어보기(회고) 바텀시트 -->
+<div class="photo-sheet-scrim" id="retroSheet" hidden>
+  <div class="photo-sheet" role="dialog" aria-modal="true" aria-labelledby="retroTitle" tabindex="-1">
+    <div class="photo-sheet-head">
+      <div>
+        <h2 class="photo-sheet-title" id="retroTitle">다시 풀어보기</h2>
+        <p class="photo-sheet-sub">접어 둔 이유를 돌아보고, 다음엔 어떻게 해 볼지 적어 두세요. 다시 꺼내 추라이할 때 함께 보여 드릴게요.</p>
+      </div>
+    </div>
+    <p class="start-memo" id="retroMemoText"></p>
+    <div class="start-field">
+      <label class="start-label" for="retroFold">왜 접었나</label>
+      <input class="reflect-input" id="retroFold" type="text" maxlength="140" placeholder="접은 이유를 한 줄로" autocomplete="off" enterkeyhint="next">
+    </div>
+    <div class="start-field">
+      <span class="start-label" id="retroLackLabel">무엇이 부족했나 <span class="start-hint">· 여러 개 골라도 돼요</span></span>
+      <div class="lack-chips" role="group" aria-labelledby="retroLackLabel">
+        <button type="button" class="lack-chip" data-action="toggle-lack" data-lack="시간" aria-pressed="false">시간</button>
+        <button type="button" class="lack-chip" data-action="toggle-lack" data-lack="돈" aria-pressed="false">돈</button>
+        <button type="button" class="lack-chip" data-action="toggle-lack" data-lack="실력" aria-pressed="false">실력</button>
+        <button type="button" class="lack-chip" data-action="toggle-lack" data-lack="체력" aria-pressed="false">체력</button>
+        <button type="button" class="lack-chip" data-action="toggle-lack" data-lack="의지" aria-pressed="false">의지</button>
+        <button type="button" class="lack-chip" data-action="toggle-lack" data-lack="도움" aria-pressed="false">도움</button>
+        <button type="button" class="lack-chip" data-action="toggle-lack" data-lack="정보" aria-pressed="false">정보</button>
+        <button type="button" class="lack-chip" data-action="toggle-lack" data-lack="계획" aria-pressed="false">계획</button>
+      </div>
+      <label class="sr-only" for="retroLackNote">부족했던 점 자세히</label>
+      <input class="reflect-input" id="retroLackNote" type="text" maxlength="140" placeholder="구체적으로 한 줄 (선택)" autocomplete="off" enterkeyhint="next">
+    </div>
+    <div class="start-field">
+      <label class="start-label" for="retroImprove">다시 한다면</label>
+      <input class="reflect-input" id="retroImprove" type="text" maxlength="140" placeholder="예: 주말 대신 평일 점심 30분만 해 보기" autocomplete="off" enterkeyhint="done">
+    </div>
+    <p class="sheet-error" id="retroError" hidden></p>
+    <div class="start-actions">
+      <button type="button" class="sheet-btn sheet-btn--dark" data-action="save-retro">회고 저장</button>
+      <button type="button" class="sheet-btn" data-action="save-retro-revive">저장하고 영감으로 다시 꺼내기</button>
+      <button type="button" class="sheet-btn sheet-btn--quiet" data-action="close-retro">취소</button>
     </div>
   </div>
 </div>
@@ -852,7 +915,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 
   var STATUS_LABEL = { yeonggam: '영감', halmang: '할망', heunghal: '흥할', manghal: '망할' };
   var STATUS_ORDER = ['yeonggam', 'halmang', 'heunghal', 'manghal'];
-  var FIELD_LABEL = { goal: '목표', reaction: '어떤 반응', foldReason: '접은 이유' };
+  var FIELD_LABEL = { goal: '목표', reaction: '어떤 반응', foldReason: '접은 이유', lack: '부족했던 점', improve: '다시 한다면' };
+  var LACK_OPTIONS = ['시간', '돈', '실력', '체력', '의지', '도움', '정보', '계획'];
   var FILTERS = ['all', 'yeonggam', 'halmang', 'heunghal', 'manghal'];
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -888,6 +952,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     zoomOpen: false,
     installOpen: false,
     startNoteId: null,
+    retroOpen: false,
+    retroNoteId: null,
+    retroLacks: [],
     refImageFor: null,
     draft: { photo: '', audio: null },
     rec: null,
@@ -1042,6 +1109,11 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     return out;
   }
 
+  function normalizeLacks(v) {
+    if (!Array.isArray(v)) return [];
+    return LACK_OPTIONS.filter(function (o) { return v.indexOf(o) >= 0; });
+  }
+
   function normalizeNote(raw) {
     if (!isObj(raw)) return null;
     if (typeof raw.id !== 'string' || !raw.id) return null;
@@ -1094,6 +1166,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       goal: cleanText(goalSrc, MAX_FIELD),
       reaction: cleanText(raw.reaction || '', MAX_FIELD),
       foldReason: cleanText(raw.foldReason || '', MAX_FIELD),
+      lacks: normalizeLacks(raw.lacks),
+      lackNote: cleanText(raw.lackNote || '', MAX_FIELD),
+      improve: cleanText(raw.improve || '', MAX_FIELD),
       startDate: cleanDayKey(raw.startDate),
       endDate: cleanDayKey(raw.endDate),
       todos: todos,
@@ -1104,7 +1179,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       audio: audio,
       createdAt: created,
       updatedAt: toIso(raw.updatedAt, created),
-      statusChangedAt: toIso(raw.statusChangedAt, created)
+      statusChangedAt: toIso(raw.statusChangedAt, created),
+      retroAt: (typeof raw.retroAt === 'string' && raw.retroAt) ? toIso(raw.retroAt, '') : ''
     };
   }
 
@@ -1146,10 +1222,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     function seed(id, text, status, created, extra) {
       var n = {
         id: id + '_' + sfx, text: text, status: status,
-        goal: '', reaction: '', foldReason: '',
+        goal: '', reaction: '', foldReason: '', lacks: [], lackNote: '', improve: '',
         startDate: '', endDate: '', todos: [], references: [], planNote: '',
         link: '', photo: '', audio: null,
-        createdAt: created, updatedAt: created, statusChangedAt: created
+        createdAt: created, updatedAt: created, statusChangedAt: created, retroAt: ''
       };
       if (extra) {
         for (var k in extra) {
@@ -1183,7 +1259,11 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       }),
       seed('seed5', '매일 아침 커피 대신 차 마시기', 'manghal', ago(5), {
         foldReason: '이틀 만에 두통이 와서 일단 접었어요',
-        statusChangedAt: ago(4)
+        statusChangedAt: ago(4),
+        lacks: ['계획'],
+        lackNote: '하루아침에 커피를 딱 끊어 버렸어요',
+        improve: '2주 동안 커피를 반 잔씩 줄이면서 차로 바꿔 보기',
+        retroAt: ago(3)
       }),
       seed('seed6', '주말마다 동네 빵집 한 곳씩 가서 빵 지도 만들기', 'manghal', ago(3), {
         foldReason: '주말마다 시간 내기가 어려워서 접었어요',
@@ -1233,7 +1313,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   }
 
   function searchParts(n) {
-    var parts = [n.text, n.goal, n.planNote, n.reaction, n.foldReason, n.link];
+    var parts = [n.text, n.goal, n.planNote, n.reaction, n.foldReason, n.link, n.lackNote, n.improve, (n.lacks || []).join(' ')];
     (n.todos || []).forEach(function (t) { parts.push(t.text); });
     (n.references || []).forEach(function (r) {
       if (r.url) parts.push(r.url);
@@ -1435,6 +1515,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       if (!any) parts.push('<span>' + esc(shortDate(n.createdAt)) + '</span>');
     } else {
       parts.push('<span>' + esc(shortDate(n.createdAt)) + '</span>');
+      if (n.status === 'manghal') parts.push('<span class="pill pill--muted">' + (n.retroAt ? '회고 완료' : '회고 전') + '</span>');
     }
     var labels = attachLabels(n);
     if (labels.length) parts.push('<span>첨부 ' + labels.join('·') + '</span>');
@@ -1452,10 +1533,21 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     return h;
   }
 
+  function lackText(n) {
+    var lacks = (n.lacks || []).join('·');
+    if (lacks && n.lackNote) return lacks + ' — ' + n.lackNote;
+    return lacks || n.lackNote || '';
+  }
+
+  function hasRetro(n) { return !!((n.lacks && n.lacks.length) || n.lackNote || n.improve); }
+
+  function fieldValue(n, k) { return k === 'lack' ? lackText(n) : (n[k] || ''); }
+
   function fieldLinesHtml(n, keys) {
     var h = '';
     keys.forEach(function (k) {
-      if (n[k]) h += '<p class="field-line"><b>' + FIELD_LABEL[k] + '</b>' + esc(n[k]) + '</p>';
+      var v = fieldValue(n, k);
+      if (v) h += '<p class="field-line"><b>' + FIELD_LABEL[k] + '</b>' + esc(v) + '</p>';
     });
     return h ? '<div class="field-lines">' + h + '</div>' : '';
   }
@@ -1487,9 +1579,12 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 
   function transitionsHtml(n) {
     var list = TRANSITIONS[n.status] || [];
+    var extra = n.status === 'manghal'
+      ? '<button type="button" class="btn" data-action="open-retro" data-note-id="' + esc(n.id) + '">다시 풀어보기</button>'
+      : '';
     return '<div class="transitions">' + list.map(function (t) {
       return '<button type="button" class="' + (t[2] ? 'btn btn-dark' : 'btn') + '" data-action="transition" data-to="' + t[0] + '">' + t[1] + '</button>';
-    }).join('') + '</div>';
+    }).join('') + extra + '</div>';
   }
 
   function similarHtml(n) {
@@ -1603,15 +1698,15 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
         '<span class="try-pair"><span class="pill pill--muted age-badge">' + esc(agingInfo(n).label) + '</span>' +
         '<button type="button" class="pill pill--dark pill-btn" data-action="transition" data-to="halmang">추라이</button></span></div>';
       h += attachmentsHtml(n);
-      h += fieldLinesHtml(n, ['goal', 'reaction', 'foldReason']);
+      h += fieldLinesHtml(n, ['goal', 'reaction', 'foldReason', 'lack', 'improve']);
     } else if (n.status === 'halmang') {
       h += attachmentsHtml(n);
-      h += fieldLinesHtml(n, ['reaction', 'foldReason']);
+      h += fieldLinesHtml(n, ['reaction', 'foldReason', 'lack', 'improve']);
       h += workspaceHtml(n);
     } else {
       var rc = reflectConfig(n.status);
       h += attachmentsHtml(n);
-      h += fieldLinesHtml(n, ['goal', 'reaction', 'foldReason'].filter(function (k) { return k !== rc.field; }));
+      h += fieldLinesHtml(n, ['goal', 'reaction', 'foldReason', 'lack', 'improve'].filter(function (k) { return k !== rc.field; }));
       h += reflectHtml(n, rc);
     }
     if (n.status !== 'yeonggam') h += transitionsHtml(n); // 영감의 추라이는 위 배지 줄로 옮김
@@ -1657,6 +1752,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     var pool = ms.filter(function (m) { return m.id !== state.bagId && m.id !== state.lastBagId; });
     if (!pool.length) pool = ms.filter(function (m) { return m.id !== state.bagId; });
     if (!pool.length) pool = ms;
+    // 아직 회고하지 않은 메모를 먼저 꺼낸다
+    var fresh = pool.filter(function (m) { return !m.retroAt; });
+    if (fresh.length) pool = fresh;
     var pick = pool[Math.floor(Math.random() * pool.length)];
     state.lastBagId = state.bagId;
     state.bagId = pick.id;
@@ -1676,15 +1774,43 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     }
     var cur = ensureBag(false);
     var labels = attachLabels(cur);
+    var pending = ms.filter(function (m) { return !m.retroAt; }).length;
+    var retro = '';
+    if (hasRetro(cur)) {
+      retro = '<div class="bag-retro">' +
+        (lackText(cur) ? '<p><b>부족했던 점</b>' + esc(lackText(cur)) + '</p>' : '') +
+        (cur.improve ? '<p><b>다시 한다면</b>' + esc(cur.improve) + '</p>' : '') +
+        '</div>';
+    }
     return '<section class="bag" aria-label="보따리 풀어보기"><div class="bag-head">' + heading +
-      '<span class="bag-count">접힌 메모 ' + ms.length + '개 중 하나</span></div>' +
+      '<span class="bag-count">접힌 메모 ' + ms.length + '개 · ' + (pending ? '회고 전 ' + pending + '개' : '모두 회고함') + '</span></div>' +
       '<p class="bag-text">' + esc(memoText(cur)) + '</p>' +
       (cur.foldReason ? '<p class="bag-meta">접은 이유 · ' + esc(cur.foldReason) + '</p>' : '') +
-      '<p class="bag-meta">' + esc(shortDate(cur.createdAt)) + ' 적음' + (labels.length ? ' · 첨부 ' + labels.join('·') : '') + '</p>' +
+      '<p class="bag-meta">' + esc(shortDate(cur.createdAt)) + ' 적음' + (labels.length ? ' · 첨부 ' + labels.join('·') : '') +
+      (cur.retroAt ? ' · ' + esc(shortDate(cur.retroAt)) + ' 회고' : '') + '</p>' +
+      retro +
       '<div class="bag-actions">' +
-      '<button type="button" class="btn btn-dark" data-action="bag-to-yeonggam">영감으로 다시 꺼내기</button>' +
-      '<button type="button" class="btn btn-quiet" data-action="bag-again">다시 풀어보기</button>' +
-      '</div></section>';
+      '<button type="button" class="btn btn-dark" data-action="open-retro" data-note-id="' + esc(cur.id) + '">' + (cur.retroAt ? '회고 고쳐 쓰기' : '다시 풀어보기') + '</button>' +
+      '<button type="button" class="btn" data-action="bag-to-yeonggam">영감으로 다시 꺼내기</button>' +
+      (ms.length > 1 ? '<button type="button" class="btn btn-quiet" data-action="bag-again">다른 메모 꺼내기</button>' : '') +
+      '</div>' + lackInsightHtml() + '</section>';
+  }
+
+  // 회고가 2건 이상 쌓이면 자주 걸린 부족함을 보여 준다
+  function lackInsightHtml() {
+    var counts = {};
+    var retros = 0;
+    state.notes.forEach(function (n) {
+      if (!n.lacks || !n.lacks.length) return;
+      retros++;
+      n.lacks.forEach(function (l) { counts[l] = (counts[l] || 0) + 1; });
+    });
+    if (retros < 2) return '';
+    var top = LACK_OPTIONS.filter(function (o) { return counts[o]; })
+      .sort(function (a, b) { return (counts[b] - counts[a]) || (LACK_OPTIONS.indexOf(a) - LACK_OPTIONS.indexOf(b)); })
+      .slice(0, 3)
+      .map(function (o) { return o + ' ' + counts[o] + '번'; });
+    return '<p class="bag-insight"><b>자주 부족했던 것</b>' + esc(top.join(' · ')) + '</p>';
   }
 
   /* ================================================================
@@ -1752,7 +1878,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     if (!list.length) {
       state.nudgeId = null;
       box.innerHTML = wm +
-        '<div class="nudge-meta"><span>오래 묵은 영감 · 0개</span><span class="nudge-order">비어 있는 영감 칸</span></div>' +
+        '<div class="nudge-meta"><span>영감 0개</span><span class="nudge-order">비어 있는 영감 칸</span></div>' +
         '<p class="nudge-q">묵혀 둔 영감이 바닥났어<br>새 영감을 찾아보자</p>' +
         '<blockquote class="nudge-quote">일단 한 줄만 담아 두면, 잊을 만할 때 다시 찔러 드릴게요.</blockquote>' +
         '<div class="nudge-actions"><button type="button" class="btn btn-dark" data-action="open-catch">+ 영감 포착</button></div>';
@@ -1768,7 +1894,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     }
     if (!cur) { cur = list[0]; idx = 0; state.nudgeId = cur.id; }
     box.innerHTML = wm +
-      '<div class="nudge-meta"><span>오래 묵은 영감 · ' + daysInStatus(cur) + '일째 영감에 머무는 중</span>' +
+      '<div class="nudge-meta"><span>영감 ' + list.length + '개 · ' + esc(agingInfo(cur).label) + '</span>' +
       '<span class="nudge-order">' + (idx + 1) + ' / ' + list.length + '</span></div>' +
       '<p class="nudge-q">언제까지 영감만<br>끌어안고 있을 거야?</p>' +
       '<blockquote class="nudge-quote">' + esc(memoText(cur)) + '</blockquote>' +
@@ -1881,7 +2007,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
    * 스크롤 잠금
    * ================================================================ */
   function updateBodyLock() {
-    var lock = state.modalOpen || state.photoSheetOpen || state.startSheetOpen || state.zoomOpen || state.installOpen;
+    var lock = state.modalOpen || state.photoSheetOpen || state.startSheetOpen || state.zoomOpen || state.installOpen || state.retroOpen;
     document.body.classList.toggle('no-scroll', !!lock);
   }
 
@@ -2032,6 +2158,16 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     $('startDateInput').value = n.startDate || today;
     $('endDateInput').value = n.endDate || addDaysKey(today, 7);
     $('startGoalInput').value = n.goal || '';
+    var sr = $('startRetro');
+    if (hasRetro(n)) {
+      sr.innerHTML = '<b>지난번 회고</b>' +
+        (lackText(n) ? '<span>부족했던 점 · ' + esc(lackText(n)) + '</span>' : '') +
+        (n.improve ? '<span>다시 한다면 · ' + esc(n.improve) + '</span>' : '');
+      sr.hidden = false;
+    } else {
+      sr.innerHTML = '';
+      sr.hidden = true;
+    }
     $('startError').hidden = true;
     $('startError').textContent = '';
     sheet.hidden = false;
@@ -2519,10 +2655,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     var now = nowIso();
     var note = {
       id: newId(), text: text, status: 'yeonggam',
-      goal: '', reaction: '', foldReason: '',
+      goal: '', reaction: '', foldReason: '', lacks: [], lackNote: '', improve: '',
       startDate: '', endDate: '', todos: [], references: [], planNote: '',
       link: link, photo: state.draft.photo, audio: state.draft.audio,
-      createdAt: now, updatedAt: now, statusChangedAt: now
+      createdAt: now, updatedAt: now, statusChangedAt: now, retroAt: ''
     };
     state.notes.push(note);
     if (!saveNotes()) { state.notes.pop(); return; }
@@ -2765,6 +2901,90 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     showToast('영감으로 다시 꺼내 두었어요');
   }
 
+  function syncLackChips() {
+    var chips = document.querySelectorAll('#retroSheet .lack-chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute('aria-pressed', state.retroLacks.indexOf(chips[i].getAttribute('data-lack')) >= 0 ? 'true' : 'false');
+    }
+  }
+
+  function openRetro(id) {
+    var n = findNote(id);
+    if (!n) return;
+    state.retroNoteId = n.id;
+    state.retroLacks = (n.lacks || []).slice();
+    state.retroOpen = true;
+    $('retroMemoText').textContent = memoText(n);
+    $('retroFold').value = n.foldReason || '';
+    $('retroLackNote').value = n.lackNote || '';
+    $('retroImprove').value = n.improve || '';
+    $('retroError').hidden = true;
+    $('retroError').textContent = '';
+    syncLackChips();
+    var s = $('retroSheet');
+    s.hidden = false;
+    updateBodyLock();
+    focusPanel(s);
+  }
+
+  function closeRetro() {
+    state.retroOpen = false;
+    state.retroNoteId = null;
+    state.retroLacks = [];
+    $('retroSheet').hidden = true;
+    updateBodyLock();
+  }
+
+  function toggleLack(l) {
+    if (LACK_OPTIONS.indexOf(l) < 0) return;
+    var i = state.retroLacks.indexOf(l);
+    if (i >= 0) state.retroLacks.splice(i, 1);
+    else state.retroLacks.push(l);
+    syncLackChips();
+    $('retroError').hidden = true;
+  }
+
+  function saveRetro(revive) {
+    var n = findNote(state.retroNoteId);
+    if (!n || !state.retroOpen) return;
+    var fold = cleanText($('retroFold').value, MAX_FIELD);
+    var lacks = normalizeLacks(state.retroLacks);
+    var lackNote = cleanText($('retroLackNote').value, MAX_FIELD);
+    var improve = cleanText($('retroImprove').value, MAX_FIELD);
+    if (!lacks.length && !lackNote && !improve) {
+      var err = $('retroError');
+      err.textContent = '무엇이 부족했는지 고르거나, 다시 한다면 어떻게 할지 적어 주세요.';
+      err.hidden = false;
+      $('retroImprove').focus();
+      return;
+    }
+    var prev = {
+      foldReason: n.foldReason, lacks: n.lacks, lackNote: n.lackNote, improve: n.improve, retroAt: n.retroAt,
+      status: n.status, statusChangedAt: n.statusChangedAt, updatedAt: n.updatedAt
+    };
+    var t = nowIso();
+    n.foldReason = fold;
+    n.lacks = lacks;
+    n.lackNote = lackNote;
+    n.improve = improve;
+    n.retroAt = t;
+    n.updatedAt = t;
+    if (revive && n.status !== 'yeonggam') setStatus(n, 'yeonggam');
+    if (!saveNotes()) {
+      for (var k in prev) { if (Object.prototype.hasOwnProperty.call(prev, k)) n[k] = prev[k]; }
+      return;
+    }
+    if (revive) {
+      state.bagId = null;
+      state.lastBagId = null;
+      state.nudgeId = null;
+      if (state.expandedId === n.id && !matchesFilter(n)) state.expandedId = null;
+    }
+    closeRetro();
+    render();
+    showToast(revive ? '회고를 담아 영감으로 다시 꺼냈어요' : '회고를 적어 두었어요');
+  }
+
   function bagAgain() {
     if (manghalNotes().length < 2) { showToast('보따리에 다른 메모가 없어요'); return; }
     ensureBag(true);
@@ -2778,7 +2998,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
    * ================================================================ */
   function exportJson() {
     try {
-      var payload = { app: '할망 수첩', version: 3, exportedAt: nowIso(), notes: state.notes };
+      var payload = { app: '할망 수첩', version: 4, exportedAt: nowIso(), notes: state.notes };
       var text = JSON.stringify(payload, null, 2);
       var blob = new Blob([text], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -3163,6 +3383,11 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       }
       case 'bag-to-yeonggam': bagToYeonggam(); break;
       case 'bag-again': bagAgain(); break;
+      case 'open-retro': openRetro(btn.getAttribute('data-note-id')); break;
+      case 'close-retro': closeRetro(); break;
+      case 'toggle-lack': toggleLack(btn.getAttribute('data-lack')); break;
+      case 'save-retro': saveRetro(false); break;
+      case 'save-retro-revive': saveRetro(true); break;
       case 'export-json': exportJson(); break;
       case 'import-json': $('importInput').click(); break;
       case 'import-confirm': confirmImport(); break;
@@ -3210,11 +3435,15 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       runAction(btn.getAttribute('data-action'), btn);
     });
 
-    [['catchModal', closeCatch], ['photoSheet', closePhotoSheet], ['startSheet', closeStartSheet], ['zoomModal', closeZoom], ['installSheet', closeInstall]]
+    [['catchModal', closeCatch], ['photoSheet', closePhotoSheet], ['startSheet', closeStartSheet], ['retroSheet', closeRetro], ['zoomModal', closeZoom], ['installSheet', closeInstall]]
       .forEach(function (pair) {
         var el = $(pair[0]);
         el.addEventListener('click', function (e) { if (e.target === el) pair[1](); });
       });
+
+    ['retroFold', 'retroLackNote', 'retroImprove'].forEach(function (id) {
+      $(id).addEventListener('input', function () { $('retroError').hidden = true; });
+    });
 
     var si = $('searchInput');
     var onSearch = function () { state.search = si.value || ''; renderContent(); };
@@ -3252,6 +3481,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
         if (state.zoomOpen) closeZoom();
         else if (state.installOpen) closeInstall();
         else if (state.startSheetOpen) closeStartSheet();
+        else if (state.retroOpen) closeRetro();
         else if (state.photoSheetOpen) closePhotoSheet();
         else if (state.modalOpen) closeCatch();
         else if (state.resetArmed) cancelReset();
@@ -3263,6 +3493,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       var t = e.target;
       if (!t || !t.matches) return;
       if (t.id === 'startGoalInput') { e.preventDefault(); confirmStart(); return; }
+      if (t.id === 'retroFold') { e.preventDefault(); $('retroLackNote').focus(); return; }
+      if (t.id === 'retroLackNote') { e.preventDefault(); $('retroImprove').focus(); return; }
+      if (t.id === 'retroImprove') { e.preventDefault(); saveRetro(false); return; }
       if (t.id === 'catchText' || t.id === 'catchLink') { e.preventDefault(); saveCatch(); return; }
       if (!t.matches('.reflect-input')) return;
       if (t.hasAttribute('data-goal-id')) { e.preventDefault(); saveGoal(t, true, true); t.blur(); return; }
