@@ -158,12 +158,26 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 /* ---------- 페이지 ---------- */
 .page { max-width: 640px; margin: 0 auto; padding: 0 18px; display: flex; flex-direction: column; min-width: 0; }
 
-/* ---------- nudge ---------- */
+/* ---------- nudge (옆으로 밀어 넘기는 카드) ---------- */
+.nudge-wrap { margin-top: 34px; min-width: 0; }
+.nudge-wrap.is-swap { animation: nudgeSwap .34s var(--ease) both; }
+.nudge-track, .bag-track {
+  position: relative; display: flex; gap: 10px;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.nudge-track::-webkit-scrollbar, .bag-track::-webkit-scrollbar { display: none; }
+.nudge-track { margin: 0 -18px; padding: 0 18px; scroll-padding: 0 18px; }
+.nudge-track.is-multi, .bag-track.is-multi { cursor: grab; }
+.nudge-track.is-dragging, .bag-track.is-dragging { scroll-snap-type: none; cursor: grabbing; -webkit-user-select: none; user-select: none; }
 .nudge {
   position: relative; overflow: hidden; isolation: isolate;
-  margin-top: 34px; padding: 20px 20px 18px;
+  flex: 0 0 100%; scroll-snap-align: start; display: flex; flex-direction: column;
+  padding: 20px 20px 18px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 18px; min-width: 0;
 }
+.nudge-track.is-multi .nudge { flex-basis: calc(100% - 22px); }
 .nudge-watermark {
   position: absolute; top: 0; right: 0; z-index: 0;
   width: clamp(190px, 58%, 320px); height: 100%;
@@ -174,7 +188,6 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   pointer-events: none; user-select: none;
 }
 .nudge > :not(.nudge-watermark) { position: relative; z-index: 1; }
-.nudge.is-swap { animation: nudgeSwap .34s var(--ease) both; }
 .nudge-meta {
   display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
   font-size: .76rem; font-weight: 500; line-height: 1.4; color: var(--ink-3);
@@ -191,7 +204,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   font-family: var(--font-body); font-size: .82rem; line-height: 1.65; font-weight: 400; color: var(--ink-2);
   word-break: keep-all; overflow-wrap: anywhere;
 }
-.nudge-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.nudge-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 16px; }
 .nudge .btn { font-size: .82rem; }
 
 /* ---------- 탭·컨트롤·검색 ---------- */
@@ -468,8 +481,20 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   flex: 0 0 auto; width: 48px; height: 48px; border: 1px solid var(--line-strong); border-radius: 13px;
   background: var(--bg); object-fit: cover; object-position: 50% 15%; filter: grayscale(100%) contrast(1.08);
 }
-.bag-title { margin: 0; font-size: .95rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: var(--ink); }
-.bag-count { flex: 0 0 auto; font-size: .76rem; color: var(--ink-3); white-space: nowrap; }
+.bag-titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bag-title { margin: 0; font-size: .95rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+.bag-count { font-size: .76rem; line-height: 1.4; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bag-track { margin: 14px -18px 0; padding: 0 18px; scroll-padding: 0 18px; }
+.bag-slide {
+  flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column;
+  padding: 14px 14px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+}
+.bag-track.is-multi .bag-slide { flex-basis: calc(100% - 22px); }
+.bag-slide .bag-text { margin-top: 0; }
+.bag-slide .bag-retro { background: var(--surface); }
+.bag-slide .bag-actions { margin-top: auto; padding-top: 14px; }
+.bag-meta-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.bag-order { flex: 0 0 auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bag-empty { margin: 10px 0 0; font-size: .85rem; line-height: 1.65; color: var(--ink-2); word-break: keep-all; }
 .bag-text { margin: 12px 0 0; font-size: 1rem; font-weight: 500; line-height: 1.55; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
 .bag-meta { margin: 7px 0 0; font-size: .78rem; line-height: 1.55; color: var(--ink-3); word-break: keep-all; overflow-wrap: anywhere; }
@@ -631,7 +656,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 @media (min-width: 720px) {
   .topbar-in { padding: 8px 24px; }
   .page { padding: 0 24px; }
-  .nudge { margin-top: 48px; padding: 24px 24px 20px; }
+  .nudge-wrap { margin-top: 48px; }
+  .nudge { padding: 24px 24px 20px; }
+  .nudge-track { margin: 0 -24px; padding: 0 24px; scroll-padding: 0 24px; }
   .tabs { margin-left: -24px; margin-right: -24px; padding: 2px 24px; }
   .brand { font-size: 33px; }
   .memo-head { padding: 17px 4px; }
@@ -667,7 +694,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 </header>
 
 <main class="page">
-  <section class="nudge" id="nudge" hidden aria-label="오래 묵은 영감"></section>
+  <section class="nudge-wrap" id="nudge" hidden aria-label="오래 묵은 영감"></section>
 
   <nav class="tabs" id="tabs" aria-label="메모 상태">
     <button type="button" class="tab" data-action="filter" data-filter="all" aria-pressed="true">보따리<span class="count" data-count="all">0</span></button>
@@ -818,7 +845,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     <div class="photo-sheet-head">
       <div>
         <h2 class="photo-sheet-title" id="retroTitle">다시 풀어보기</h2>
-        <p class="photo-sheet-sub">접어 둔 이유를 돌아보고, 다음엔 어떻게 해 볼지 적어 두세요. 다시 꺼내 추라이할 때 함께 보여 드릴게요.</p>
+        <p class="photo-sheet-sub">접어 둔 이유를 돌아보고, 다음엔 어떻게 해 볼지 적어 두세요. 다시 꺼내 츄라이할 때 함께 보여 드릴게요.</p>
       </div>
     </div>
     <p class="start-memo" id="retroMemoText"></p>
@@ -1425,6 +1452,79 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     }
   }
 
+  /* 옆으로 밀어 넘기는 카드 묶음(영감 nudge · 보따리) */
+  function trackPad(track) { return parseFloat(window.getComputedStyle(track).paddingLeft) || 0; }
+
+  function slideIndexAt(track) {
+    var pad = trackPad(track), best = 0, bestD = Infinity, kids = track.children;
+    for (var i = 0; i < kids.length; i++) {
+      var d = Math.abs(kids[i].offsetLeft - pad - track.scrollLeft);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  function scrollTrackTo(track, idx, smooth) {
+    var kid = track && track.children[idx];
+    if (!kid) return;
+    var left = kid.offsetLeft - trackPad(track);
+    if (smooth && typeof track.scrollTo === 'function') {
+      try { track.scrollTo({ left: left, behavior: 'smooth' }); return; } catch (e) { /* noop */ }
+    }
+    track.scrollLeft = left;
+  }
+
+  // 마우스로도 끌어서 넘길 수 있게(터치는 브라우저 기본 스크롤 사용)
+  function enableDragScroll(track) {
+    var down = false, moved = false, sx = 0, sl = 0, si = 0, suppress = false;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false; sx = e.clientX; sl = track.scrollLeft; si = slideIndexAt(track);
+    });
+    track.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 5) {
+        moved = true;
+        track.classList.add('is-dragging');
+        try { track.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+      }
+      if (moved) { track.scrollLeft = sl - dx; e.preventDefault(); }
+    });
+    function end(e) {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      var dx = e.clientX - sx;
+      var target = si + (dx < -40 ? 1 : (dx > 40 ? -1 : 0));
+      target = Math.max(0, Math.min(track.children.length - 1, target));
+      track.classList.remove('is-dragging');
+      scrollTrackTo(track, target, true);
+      suppress = true;
+      setTimeout(function () { suppress = false; }, 50);
+    }
+    track.addEventListener('pointerup', end);
+    track.addEventListener('pointercancel', end);
+    track.addEventListener('click', function (e) {
+      if (!suppress) return;
+      suppress = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+  }
+
+  function watchTrack(track, attr, onChange) {
+    var timer = null;
+    track.addEventListener('scroll', function () {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        var kid = track.children[slideIndexAt(track)];
+        if (kid) onChange(kid.getAttribute(attr));
+      }, 90);
+    }, { passive: true });
+    enableDragScroll(track);
+  }
+
   function playSwap(el) {
     if (!el) return;
     el.classList.remove('is-swap');
@@ -1571,7 +1671,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   }
 
   var TRANSITIONS = {
-    yeonggam: [['halmang', '추라이', true]],
+    yeonggam: [['halmang', '츄라이', true]],
     halmang: [['heunghal', '흥할', true], ['manghal', '망할', false]],
     heunghal: [['halmang', '할망으로', false], ['manghal', '망할', false]],
     manghal: [['yeonggam', '영감으로 다시 꺼내기', true]]
@@ -1693,10 +1793,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   function memoBodyHtml(n) {
     var h = '';
     if (n.status === 'yeonggam') {
-      // 추라이는 '묵히는 중' 배지 옆에 같은 너비로 나란히(검은 배지형 버튼)
+      // 츄라이는 '묵히는 중' 배지 옆에 같은 너비로 나란히(검은 배지형 버튼)
       h += '<div class="capture-line"><span>' + esc(captureStamp(n.createdAt)) + '</span>' +
         '<span class="try-pair"><span class="pill pill--muted age-badge">' + esc(agingInfo(n).label) + '</span>' +
-        '<button type="button" class="pill pill--dark pill-btn" data-action="transition" data-to="halmang">추라이</button></span></div>';
+        '<button type="button" class="pill pill--dark pill-btn" data-action="transition" data-to="halmang">츄라이</button></span></div>';
       h += attachmentsHtml(n);
       h += fieldLinesHtml(n, ['goal', 'reaction', 'foldReason', 'lack', 'improve']);
     } else if (n.status === 'halmang') {
@@ -1709,7 +1809,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       h += fieldLinesHtml(n, ['goal', 'reaction', 'foldReason', 'lack', 'improve'].filter(function (k) { return k !== rc.field; }));
       h += reflectHtml(n, rc);
     }
-    if (n.status !== 'yeonggam') h += transitionsHtml(n); // 영감의 추라이는 위 배지 줄로 옮김
+    if (n.status !== 'yeonggam') h += transitionsHtml(n); // 영감의 츄라이는 위 배지 줄로 옮김
     h += similarHtml(n);
     return h;
   }
@@ -1743,38 +1843,24 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   /* ================================================================
    * 렌더 — 보따리
    * ================================================================ */
-  function ensureBag(forceNew) {
-    var ms = manghalNotes();
-    if (!ms.length) { state.bagId = null; return null; }
-    var cur = null;
-    for (var i = 0; i < ms.length; i++) { if (ms[i].id === state.bagId) { cur = ms[i]; break; } }
-    if (cur && !forceNew) return cur;
-    var pool = ms.filter(function (m) { return m.id !== state.bagId && m.id !== state.lastBagId; });
-    if (!pool.length) pool = ms.filter(function (m) { return m.id !== state.bagId; });
-    if (!pool.length) pool = ms;
-    // 아직 회고하지 않은 메모를 먼저 꺼낸다
-    var fresh = pool.filter(function (m) { return !m.retroAt; });
-    if (fresh.length) pool = fresh;
-    var pick = pool[Math.floor(Math.random() * pool.length)];
-    state.lastBagId = state.bagId;
-    state.bagId = pick.id;
-    return pick;
+  // 보따리는 오래된 순서 그대로 카드를 늘어놓고, 처음엔 회고 전인 카드부터 보여 준다
+  function bagIndex(ms) {
+    var i;
+    for (i = 0; i < ms.length; i++) { if (ms[i].id === state.bagId) return i; }
+    for (i = 0; i < ms.length; i++) { if (!ms[i].retroAt) return i; }
+    return 0;
   }
 
-  function bagHtml() {
-    var src = esc(brandPhotoSrc());
-    var heading = '<div class="bag-heading">' +
-      '<img class="bag-mascot" data-brand-photo src="' + src + '" alt="" aria-hidden="true" draggable="false">' +
-      '<h2 class="bag-title">보따리 풀어보기</h2></div>';
+  function ensureBag() {
     var ms = manghalNotes();
-    if (!ms.length) {
-      state.bagId = null;
-      return '<section class="bag" aria-label="보따리 풀어보기"><div class="bag-head">' + heading + '</div>' +
-        '<p class="bag-empty">보따리가 비어 있어요. 망할로 접힌 메모가 생기면 여기서 다시 꺼내 볼 수 있어요.</p></section>';
-    }
-    var cur = ensureBag(false);
+    if (!ms.length) { state.bagId = null; return null; }
+    var cur = ms[bagIndex(ms)];
+    state.bagId = cur.id;
+    return cur;
+  }
+
+  function bagSlideHtml(cur, i, total) {
     var labels = attachLabels(cur);
-    var pending = ms.filter(function (m) { return !m.retroAt; }).length;
     var retro = '';
     if (hasRetro(cur)) {
       retro = '<div class="bag-retro">' +
@@ -1782,18 +1868,47 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
         (cur.improve ? '<p><b>다시 한다면</b>' + esc(cur.improve) + '</p>' : '') +
         '</div>';
     }
-    return '<section class="bag" aria-label="보따리 풀어보기"><div class="bag-head">' + heading +
-      '<span class="bag-count">접힌 메모 ' + ms.length + '개 · ' + (pending ? '회고 전 ' + pending + '개' : '모두 회고함') + '</span></div>' +
+    var id = esc(cur.id);
+    return '<div class="bag-slide" data-bag-id="' + id + '" aria-label="접힌 메모 ' + (i + 1) + ' / ' + total + '">' +
       '<p class="bag-text">' + esc(memoText(cur)) + '</p>' +
       (cur.foldReason ? '<p class="bag-meta">접은 이유 · ' + esc(cur.foldReason) + '</p>' : '') +
-      '<p class="bag-meta">' + esc(shortDate(cur.createdAt)) + ' 적음' + (labels.length ? ' · 첨부 ' + labels.join('·') : '') +
-      (cur.retroAt ? ' · ' + esc(shortDate(cur.retroAt)) + ' 회고' : '') + '</p>' +
+      '<p class="bag-meta bag-meta-row"><span>' + esc(shortDate(cur.createdAt)) + ' 적음' + (labels.length ? ' · 첨부 ' + labels.join('·') : '') +
+      (cur.retroAt ? ' · ' + esc(shortDate(cur.retroAt)) + ' 회고' : '') + '</span>' +
+      (total > 1 ? '<span class="bag-order">' + (i + 1) + ' / ' + total + '</span>' : '') + '</p>' +
       retro +
       '<div class="bag-actions">' +
-      '<button type="button" class="btn btn-dark" data-action="open-retro" data-note-id="' + esc(cur.id) + '">' + (cur.retroAt ? '회고 고쳐 쓰기' : '다시 풀어보기') + '</button>' +
-      '<button type="button" class="btn" data-action="bag-to-yeonggam">영감으로 다시 꺼내기</button>' +
-      (ms.length > 1 ? '<button type="button" class="btn btn-quiet" data-action="bag-again">다른 메모 꺼내기</button>' : '') +
+      '<button type="button" class="btn btn-dark" data-action="open-retro" data-note-id="' + id + '">' + (cur.retroAt ? '회고 고쳐 쓰기' : '다시 풀어보기') + '</button>' +
+      '<button type="button" class="btn" data-action="bag-to-yeonggam" data-note-id="' + id + '">영감으로 다시 꺼내기</button>' +
+      '</div></div>';
+  }
+
+  function bagHtml() {
+    var src = esc(brandPhotoSrc());
+    var ms = manghalNotes();
+    var pending = ms.filter(function (m) { return !m.retroAt; }).length;
+    var heading = '<div class="bag-heading">' +
+      '<img class="bag-mascot" data-brand-photo src="' + src + '" alt="" aria-hidden="true" draggable="false">' +
+      '<div class="bag-titles"><h2 class="bag-title">보따리 풀어보기</h2>' +
+      (ms.length ? '<span class="bag-count">접힌 메모 ' + ms.length + '개 · ' + (pending ? '회고 전 ' + pending + '개' : '모두 회고함') + '</span>' : '') +
+      '</div></div>';
+    if (!ms.length) {
+      state.bagId = null;
+      return '<section class="bag" aria-label="보따리 풀어보기"><div class="bag-head">' + heading + '</div>' +
+        '<p class="bag-empty">보따리가 비어 있어요. 망할로 접힌 메모가 생기면 여기서 다시 꺼내 볼 수 있어요.</p></section>';
+    }
+    ensureBag();
+    return '<section class="bag" aria-label="보따리 풀어보기"><div class="bag-head">' + heading + '</div>' +
+      '<div class="bag-track' + (ms.length > 1 ? ' is-multi' : '') + '" aria-label="접힌 메모 카드. 옆으로 밀어서 넘겨 보세요">' +
+      ms.map(function (m, i) { return bagSlideHtml(m, i, ms.length); }).join('') +
       '</div>' + lackInsightHtml() + '</section>';
+  }
+
+  function setupBagTrack() {
+    var track = document.querySelector('#content .bag-track');
+    if (!track) return;
+    var ms = manghalNotes();
+    scrollTrackTo(track, bagIndex(ms), false);
+    if (ms.length > 1) watchTrack(track, 'data-bag-id', function (id) { state.bagId = id; });
   }
 
   // 회고가 2건 이상 쌓이면 자주 걸린 부족함을 보여 준다
@@ -1870,40 +1985,46 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   /* ================================================================
    * 렌더 — 전체
    * ================================================================ */
+  function nudgeSlideHtml(n, i, total, wm) {
+    return '<div class="nudge" data-nudge-id="' + esc(n.id) + '" aria-label="영감 ' + (i + 1) + ' / ' + total + '">' + wm +
+      '<div class="nudge-meta"><span>영감 ' + total + '개 · ' + esc(agingInfo(n).label) + '</span>' +
+      '<span class="nudge-order">' + (i + 1) + ' / ' + total + '</span></div>' +
+      '<p class="nudge-q">언제까지 영감만<br>끌어안고 있을 거야?</p>' +
+      '<blockquote class="nudge-quote">' + esc(memoText(n)) + '</blockquote>' +
+      '<div class="nudge-actions">' +
+      '<button type="button" class="btn btn-dark" data-action="nudge-try" data-note-id="' + esc(n.id) + '">츄라이</button>' +
+      '<button type="button" class="btn" data-action="nudge-next">조금 더 묵혀두기</button>' +
+      '</div></div>';
+  }
+
   function renderNudge() {
     var box = $('nudge');
     box.hidden = false;
     var list = yeonggamNotes();
     var wm = '<img class="nudge-watermark" data-brand-photo src="' + esc(brandPhotoSrc()) + '" alt="" aria-hidden="true" draggable="false">';
+    var sig;
     if (!list.length) {
       state.nudgeId = null;
-      box.innerHTML = wm +
+      box.innerHTML = '<div class="nudge-track"><div class="nudge">' + wm +
         '<div class="nudge-meta"><span>영감 0개</span><span class="nudge-order">비어 있는 영감 칸</span></div>' +
         '<p class="nudge-q">묵혀 둔 영감이 바닥났어<br>새 영감을 찾아보자</p>' +
         '<blockquote class="nudge-quote">일단 한 줄만 담아 두면, 잊을 만할 때 다시 찔러 드릴게요.</blockquote>' +
-        '<div class="nudge-actions"><button type="button" class="btn btn-dark" data-action="open-catch">+ 영감 포착</button></div>';
-      if (state.lastNudgeId !== '__empty__') {
-        state.lastNudgeId = '__empty__';
-        playSwap(box);
-      }
-      return;
+        '<div class="nudge-actions"><button type="button" class="btn btn-dark" data-action="open-catch">+ 영감 포착</button></div>' +
+        '</div></div>';
+      sig = '__empty__';
+    } else {
+      var idx = 0;
+      for (var i = 0; i < list.length; i++) { if (list[i].id === state.nudgeId) { idx = i; break; } }
+      state.nudgeId = list[idx].id;
+      box.innerHTML = '<div class="nudge-track' + (list.length > 1 ? ' is-multi' : '') + '" aria-label="영감 카드. 옆으로 밀어서 넘겨 보세요">' +
+        list.map(function (n, j) { return nudgeSlideHtml(n, j, list.length, wm); }).join('') + '</div>';
+      var track = box.querySelector('.nudge-track');
+      scrollTrackTo(track, idx, false);
+      if (list.length > 1) watchTrack(track, 'data-nudge-id', function (id) { state.nudgeId = id; });
+      sig = list.map(function (n) { return n.id; }).join('|');
     }
-    var cur = null, idx = 0;
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].id === state.nudgeId) { cur = list[i]; idx = i; break; }
-    }
-    if (!cur) { cur = list[0]; idx = 0; state.nudgeId = cur.id; }
-    box.innerHTML = wm +
-      '<div class="nudge-meta"><span>영감 ' + list.length + '개 · ' + esc(agingInfo(cur).label) + '</span>' +
-      '<span class="nudge-order">' + (idx + 1) + ' / ' + list.length + '</span></div>' +
-      '<p class="nudge-q">언제까지 영감만<br>끌어안고 있을 거야?</p>' +
-      '<blockquote class="nudge-quote">' + esc(memoText(cur)) + '</blockquote>' +
-      '<div class="nudge-actions">' +
-      '<button type="button" class="btn btn-dark" data-action="nudge-try">추라이</button>' +
-      '<button type="button" class="btn" data-action="nudge-next">조금 더 묵혀두기</button>' +
-      '</div>';
-    if (state.lastNudgeId !== cur.id) {
-      state.lastNudgeId = cur.id;
+    if (state.lastNudgeId !== sig) {
+      state.lastNudgeId = sig;
       playSwap(box);
     }
   }
@@ -1919,6 +2040,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       else html += emptyHtml();
     }
     $('content').innerHTML = html;
+    setupBagTrack();
     applyBrandPhoto();
   }
 
@@ -2083,17 +2205,28 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     return { list: list, cur: list[0], idx: 0 };
   }
 
-  function nudgeTry() {
+  function nudgeTry(btn) {
+    var id = btn && btn.getAttribute('data-note-id');
+    var n = id ? findNote(id) : null;
+    if (n && n.status === 'yeonggam') { openStartSheet(n.id); return; }
     var c = currentNudge();
     if (!c.cur) return;
     openStartSheet(c.cur.id);
   }
 
-  function nudgeNext() {
+  function nudgeNext(btn) {
     var c = currentNudge();
     if (c.list.length < 2) { showToast('아직 다른 영감이 없어요'); return; }
-    state.nudgeId = c.list[(c.idx + 1) % c.list.length].id;
-    renderNudge();
+    var slide = btn && btn.closest('[data-nudge-id]');
+    var from = c.idx;
+    if (slide) {
+      for (var i = 0; i < c.list.length; i++) { if (c.list[i].id === slide.getAttribute('data-nudge-id')) { from = i; break; } }
+    }
+    var next = (from + 1) % c.list.length;
+    state.nudgeId = c.list[next].id;
+    var track = document.querySelector('#nudge .nudge-track');
+    if (track) scrollTrackTo(track, next, true);
+    else renderNudge();
   }
 
   /* ================================================================
@@ -2128,7 +2261,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       n.startDate = todayKey();
       n.endDate = addDaysKey(todayKey(), 7);
     }
-    if (to === 'manghal') { state.bagId = null; state.lastBagId = null; }
+    if (to === 'manghal') { state.bagId = n.id; state.lastBagId = null; } // 방금 접은 카드부터 보여 준다
     if (to === 'yeonggam') state.nudgeId = null;
     saveNotes();
     var visibleNow = state.view === 'list' && matchesFilter(n);
@@ -2889,11 +3022,15 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   /* ================================================================
    * 보따리 동작
    * ================================================================ */
-  function bagToYeonggam() {
-    var cur = ensureBag(false);
+  function bagToYeonggam(id) {
+    var cur = id ? findNote(id) : null;
+    if (!cur || cur.status !== 'manghal') cur = ensureBag();
     if (!cur) return;
+    var ms = manghalNotes();
+    var pos = ms.indexOf(cur);
     setStatus(cur, 'yeonggam');
-    state.bagId = null;
+    var rest = ms.filter(function (m) { return m !== cur; });
+    state.bagId = rest.length ? rest[Math.max(0, Math.min(pos, rest.length - 1))].id : null; // 옆 카드를 이어서 보여 준다
     state.lastBagId = null;
     if (state.expandedId === cur.id) state.expandedId = null;
     saveNotes();
@@ -2983,14 +3120,6 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     closeRetro();
     render();
     showToast(revive ? '회고를 담아 영감으로 다시 꺼냈어요' : '회고를 적어 두었어요');
-  }
-
-  function bagAgain() {
-    if (manghalNotes().length < 2) { showToast('보따리에 다른 메모가 없어요'); return; }
-    ensureBag(true);
-    renderContent();
-    playSwap(document.querySelector('#content .bag'));
-    showToast('보따리에서 다른 메모를 꺼내 봤어요');
   }
 
   /* ================================================================
@@ -3363,8 +3492,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       case 'filter': setFilter(btn.getAttribute('data-filter')); break;
       case 'set-view': setView(btn.getAttribute('data-view')); break;
       case 'toggle-attach': toggleAttachOnly(); break;
-      case 'nudge-try': nudgeTry(); break;
-      case 'nudge-next': nudgeNext(); break;
+      case 'nudge-try': nudgeTry(btn); break;
+      case 'nudge-next': nudgeNext(btn); break;
       case 'close-start': closeStartSheet(); break;
       case 'confirm-start': confirmStart(); break;
       case 'toggle-todo': toggleTodo(btn.getAttribute('data-note-id'), btn.getAttribute('data-todo-id')); break;
@@ -3381,8 +3510,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
         if (plan) savePlan(plan, true, true);
         break;
       }
-      case 'bag-to-yeonggam': bagToYeonggam(); break;
-      case 'bag-again': bagAgain(); break;
+      case 'bag-to-yeonggam': bagToYeonggam(btn.getAttribute('data-note-id')); break;
       case 'open-retro': openRetro(btn.getAttribute('data-note-id')); break;
       case 'close-retro': closeRetro(); break;
       case 'toggle-lack': toggleLack(btn.getAttribute('data-lack')); break;
