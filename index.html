@@ -3880,9 +3880,23 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   /* ================================================================
    * 시작
    * ================================================================ */
+  // 예전 버전의 예시 메모만 손대지 않은 채 남아 있으면 새 예시로 바꿔 준다(직접 적거나 고친 메모가 하나라도 있으면 그대로 둠)
+  function isStaleUntouchedSeeds(notes) {
+    var current = {};
+    makeSeedNotes().forEach(function (n) { current[n.text] = 1; });
+    var stale = false;
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      if (!/^seed\d+_/.test(n.id)) return false;
+      if (n.updatedAt !== n.createdAt) return false;
+      if (!current[n.text]) stale = true;
+    }
+    return stale;
+  }
+
   function init() {
     var loaded = loadNotes();
-    if (loaded === null || loaded.length === 0) {
+    if (loaded === null || loaded.length === 0 || isStaleUntouchedSeeds(loaded)) {
       state.notes = makeSeedNotes();
       saveNotes();
     } else {
