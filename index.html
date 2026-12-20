@@ -222,15 +222,37 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .nudge .btn:not(.btn-dark) { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .7); color: #FFFFFF; }
 .nudge button:focus-visible { outline-color: #FFFFFF; }
 
-/* ---------- 처음 온 사람용 사용법 카드 ---------- */
-.intro { margin-top: 16px; padding: 16px 16px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); min-width: 0; animation: nudgeSwap .32s var(--ease) both; }
-.intro-title { margin: 0 0 10px; font-size: .9rem; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; color: var(--ink); }
-.intro-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+/* ---------- 처음 온 사람용 사용법 팝업 ---------- */
+.intro-panel {
+  position: relative; width: min(100%, 380px); max-height: 100%; overflow-y: auto;
+  background: var(--bg); border-radius: 22px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .5);
+  animation: popIn .22s var(--ease) both;
+}
+.intro-panel:focus { outline: none; }
+.intro-hero {
+  position: relative; isolation: isolate; overflow: hidden; height: 150px;
+  background: linear-gradient(110deg, var(--sky) 0%, var(--sky-2) 100%);
+}
+.intro-hero img {
+  position: absolute; top: 0; right: 0; z-index: 0; width: 68%; height: 100%;
+  object-fit: cover; object-position: 50% 14%; opacity: .9; filter: saturate(1.15) contrast(1.03);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.55) 22%, #000 48%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.55) 22%, #000 48%);
+  pointer-events: none;
+}
+.intro-hero::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(var(--sky-shade), .6) 0%, rgba(var(--sky-shade), .25) 55%, rgba(var(--sky-shade), 0) 85%);
+}
+.intro-hero-text { position: absolute; left: 18px; right: 40%; bottom: 16px; z-index: 1; color: #FFFFFF; }
+.intro-kicker { margin: 0 0 4px; font-size: .76rem; font-weight: 600; color: rgba(255, 255, 255, .85); }
+.intro-title { margin: 0; font-size: 1.12rem; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; word-break: keep-all; }
+.intro-body { padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 16px; }
+.intro-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .intro-list li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .intro-tags { flex: 0 0 auto; display: inline-flex; gap: 4px; }
-.intro-tags .status-tag { margin-top: 0; }
-.intro-desc { flex: 1 1 auto; min-width: 0; font-size: .84rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
-.intro-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.intro-tags .status-tag { margin-top: 1px; }
+.intro-desc { flex: 1 1 auto; min-width: 0; font-size: .88rem; line-height: 1.55; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
 .foot-links { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; }
 
 /* ---------- 탭·컨트롤·검색 ---------- */
@@ -722,15 +744,6 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 <main class="page">
   <section class="nudge-wrap" id="nudge" hidden aria-label="오래 묵은 영감"></section>
 
-  <section class="intro" id="intro" hidden aria-labelledby="introTitle">
-    <h2 class="intro-title" id="introTitle">할망수첩은 이렇게 써요</h2>
-    <ul class="intro-list">
-      <li><span class="intro-tags"><span class="status-tag status-tag--yeonggam">영감</span></span><span class="intro-desc">떠오른 생각을 한 줄로 담아 두기</span></li>
-      <li><span class="intro-tags"><span class="status-tag status-tag--halmang">할망</span></span><span class="intro-desc">츄라이를 누르면 실행 시작! 기간·할 일을 채워요</span></li>
-      <li><span class="intro-tags"><span class="status-tag status-tag--heunghal">흥할</span><span class="status-tag status-tag--manghal">망할</span></span><span class="intro-desc">해 보고 결산. 망한 건 보따리에서 회고하고 다시 꺼내요</span></li>
-    </ul>
-    <div class="intro-actions"><button type="button" class="btn btn-dark" data-action="close-intro">알겠어요</button></div>
-  </section>
 
   <nav class="tabs" id="tabs" aria-label="메모 상태">
     <button type="button" class="tab" data-action="filter" data-filter="all" aria-pressed="true">보따리<span class="count" data-count="all">0</span></button>
@@ -820,6 +833,27 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       <input class="catch-link" id="catchLink" type="url" inputmode="url" placeholder="https://..." autocomplete="off">
     </div>
     <button type="button" class="save-btn" id="catchSave" data-action="save-catch">수첩에 담기</button>
+  </div>
+</div>
+
+<!-- 처음 온 사람용 사용법 팝업 -->
+<div class="modal-scrim" id="introModal" hidden>
+  <div class="intro-panel" role="dialog" aria-modal="true" aria-labelledby="introTitle" tabindex="-1">
+    <div class="intro-hero">
+      <img data-brand-photo src="halmang.png" alt="" aria-hidden="true" draggable="false">
+      <div class="intro-hero-text">
+        <p class="intro-kicker">처음 오셨군요!</p>
+        <h2 class="intro-title" id="introTitle">할망수첩은 이렇게 써요</h2>
+      </div>
+    </div>
+    <div class="intro-body">
+      <ul class="intro-list">
+        <li><span class="intro-tags"><span class="status-tag status-tag--yeonggam">영감</span></span><span class="intro-desc">떠오른 생각을 한 줄로 담아 두기</span></li>
+        <li><span class="intro-tags"><span class="status-tag status-tag--halmang">할망</span></span><span class="intro-desc">츄라이를 누르면 실행 시작! 기간·할 일을 채워요</span></li>
+        <li><span class="intro-tags"><span class="status-tag status-tag--heunghal">흥할</span><span class="status-tag status-tag--manghal">망할</span></span><span class="intro-desc">해 보고 결산. 망한 건 보따리에서 회고하고 다시 꺼내요</span></li>
+      </ul>
+      <button type="button" class="save-btn" data-action="close-intro">알겠어요</button>
+    </div>
   </div>
 </div>
 
@@ -1017,6 +1051,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     startSheetOpen: false,
     zoomOpen: false,
     installOpen: false,
+    introOpen: false,
     startNoteId: null,
     retroOpen: false,
     retroNoteId: null,
@@ -2286,7 +2321,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
    * 스크롤 잠금
    * ================================================================ */
   function updateBodyLock() {
-    var lock = state.modalOpen || state.photoSheetOpen || state.startSheetOpen || state.zoomOpen || state.installOpen || state.retroOpen;
+    var lock = state.modalOpen || state.photoSheetOpen || state.startSheetOpen || state.zoomOpen || state.installOpen || state.retroOpen || state.introOpen;
     document.body.classList.toggle('no-scroll', !!lock);
   }
 
@@ -3432,7 +3467,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
    * 홈 화면 추가 안내 (PWA 배포용 — 원본 화면·동작은 그대로 두고 덧붙인 부분)
    * ================================================================ */
   var INSTALL_SEEN_KEY = 'halmang_install_seen';
-  var install = { deferred: null };
+  var install = { deferred: null, pendingAuto: false };
 
   function isStandalone() {
     try {
@@ -3617,20 +3652,39 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
     }
     if (!auto) return;
     setTimeout(function () {
-      if (state.modalOpen || state.photoSheetOpen || state.startSheetOpen || state.zoomOpen || state.installOpen) return;
+      if (state.introOpen || !lsGet(INTRO_KEY)) { install.pendingAuto = true; return; } // 사용법 팝업을 닫은 뒤에 띄운다
+      if (isOverlayOpen()) return;
       openInstall();
     }, 900);
   }
 
-  /* 처음 온 사람용 사용법 카드: 한 번 보여 주고, 닫으면 푸터 '할망수첩 사용법'으로 다시 연다 */
+  /* 처음 온 사람용 사용법 팝업: 첫 방문에 한 번, 닫으면 푸터 '할망수첩 사용법'으로 다시 연다 */
   var INTRO_KEY = 'halmang_intro_seen';
-  function setupIntro() { $('intro').hidden = !!lsGet(INTRO_KEY); }
-  function closeIntro() { lsSet(INTRO_KEY, String(Date.now())); $('intro').hidden = true; }
   function openIntro() {
-    var el = $('intro');
-    el.hidden = false;
-    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); }
+    state.introOpen = true;
+    var m = $('introModal');
+    m.hidden = false;
+    applyBrandPhoto();
+    updateBodyLock();
+    var panel = m.querySelector('.intro-panel');
+    try { panel.focus({ preventScroll: true }); } catch (e) { panel.focus(); }
+  }
+  function closeIntro() {
+    lsSet(INTRO_KEY, String(Date.now()));
+    state.introOpen = false;
+    $('introModal').hidden = true;
+    updateBodyLock();
+    if (install.pendingAuto) {
+      install.pendingAuto = false;
+      setTimeout(function () { if (!isOverlayOpen()) openInstall(); }, 350);
+    }
+  }
+  function isOverlayOpen() {
+    return state.modalOpen || state.photoSheetOpen || state.startSheetOpen || state.zoomOpen || state.installOpen || state.retroOpen || state.introOpen;
+  }
+  function setupIntro() {
+    if (lsGet(INTRO_KEY)) return;
+    setTimeout(function () { if (!isOverlayOpen()) openIntro(); }, 450);
   }
 
   function registerServiceWorker() {
@@ -3739,7 +3793,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
       runAction(btn.getAttribute('data-action'), btn);
     });
 
-    [['catchModal', closeCatch], ['photoSheet', closePhotoSheet], ['startSheet', closeStartSheet], ['retroSheet', closeRetro], ['zoomModal', closeZoom], ['installSheet', closeInstall]]
+    [['catchModal', closeCatch], ['photoSheet', closePhotoSheet], ['startSheet', closeStartSheet], ['retroSheet', closeRetro], ['zoomModal', closeZoom], ['installSheet', closeInstall], ['introModal', closeIntro]]
       .forEach(function (pair) {
         var el = $(pair[0]);
         el.addEventListener('click', function (e) { if (e.target === el) pair[1](); });
@@ -3782,7 +3836,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        if (state.zoomOpen) closeZoom();
+        if (state.introOpen) closeIntro();
+        else if (state.zoomOpen) closeZoom();
         else if (state.installOpen) closeInstall();
         else if (state.startSheetOpen) closeStartSheet();
         else if (state.retroOpen) closeRetro();
