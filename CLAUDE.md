@@ -1,5 +1,7 @@
 # 할망수첩 수정 규칙
 
+> **사용자에게 하는 답변은 항상 한국어(한글)로만 써요. 영어로 답하지 마세요.**
+
 GitHub Pages(main 브랜치 루트)로 배포하는 PWA예요. 배포 주소: https://feelfill.github.io/halmang-note/
 
 ## 구조
