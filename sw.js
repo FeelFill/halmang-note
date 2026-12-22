@@ -1,10 +1,10 @@
 /* 할망수첩 서비스 워커
  * - 앱 파일을 미리 저장해 두어 비행기 모드·지하철에서도 수첩이 열리게 한다.
  * - 화면(index.html)은 네트워크를 먼저 확인해 새 버전을 바로 반영하고, 안 되면 저장본을 연다.
- * - 메모 데이터는 여기 저장하지 않는다(메모는 기기 localStorage에만 있음).
+ * - 메모 데이터는 여기 저장하지 않는다(메모는 기기 localStorage에, 사진·음성은 IndexedDB에만 있음).
  * 앱 파일을 바꿔 다시 배포할 때는 VERSION 숫자를 올려 주세요.
  */
-var VERSION = 'halmang-v20';
+var VERSION = 'halmang-v21';
 var FONT_CACHE = 'halmang-fonts-v1';
 var CORE = [
   './',
@@ -22,7 +22,8 @@ var CORE = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(VERSION)
-      .then(function (cache) { return cache.addAll(CORE); })
+      // 브라우저 HTTP 캐시에 남은 예전 파일을 새 버전 저장본으로 담지 않도록 항상 새로 받는다
+      .then(function (cache) { return cache.addAll(CORE.map(function (u) { return new Request(u, { cache: 'reload' }); })); })
       .then(function () { return self.skipWaiting(); })
   );
 });

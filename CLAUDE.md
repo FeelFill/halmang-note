@@ -6,11 +6,13 @@ GitHub Pages(main 브랜치 루트)로 배포하는 PWA예요. 배포 주소: ht
 
 ## 구조
 - 앱은 `index.html` 하나에 CSS·JS가 모두 들어 있어요. 빌드 과정은 없어요.
-- 데이터는 서버 없이 각자 폰의 localStorage에만 저장돼요.
+- 데이터는 서버 없이 각자 폰에만 저장돼요. 메모 글은 localStorage, 사진·음성은 IndexedDB(`halmang_files_v1`)에 있고 메모에는 `att:아이디`만 남아요.
+- 첨부를 읽을 때는 `readAttachment()`, 새로 담을 때는 `stashAttachments()`를 써요. 백업 JSON에는 지금처럼 사진·음성이 data URL로 모두 들어가야 해요.
 
 ## 지킬 것
 1. **저장 키는 바꾸지 마세요.** 키를 바꾸면 이미 쓰던 사람의 메모·사진·설정이 사라진 것처럼 보여요.
    - `halmang_notes_v1`, `halmang_custom_photo`, `halmang_custom_theme`, `halmang_install_seen`, `halmang_intro_seen`
+   - IndexedDB 이름 `halmang_files_v1`(저장소 `files`)도 바꾸지 마세요.
 2. **사진·폰트·아이콘 같은 파일을 바꾸면 `sw.js`의 `VERSION` 숫자를 하나 올려요**(예: `halmang-v11` → `halmang-v12`). 그래야 이미 설치한 폰에도 반영돼요.
 3. **화면 문구는 한국어, 해요체로 맞춰요.**
 
