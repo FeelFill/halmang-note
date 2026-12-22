@@ -25,3 +25,8 @@ GitHub Pages(main 브랜치 루트)로 배포하는 PWA예요. 배포 주소: ht
 - 확인할 때는 아직 보낸 적 없는 주소(예: `https://feelfill.github.io/halmang-note/?v=새숫자`)로 보내요.
 - 카카오톡은 설명(`og:description`) 안의 줄바꿈을 지워요. 두 줄로 보이려면 굵은 제목(`og:title`)과 설명으로 나눠요.
 - 제목이 길면 카카오톡에서 끝이 잘려요. `앱 이름 · 짧은 문구` 형태로, 한글 기준 13칸 안팎에 맞춰요.
+
+## 앱인토스(토스 미니앱) 빌드 — `toss/` (apps-in-toss 브랜치)
+- `toss/prepare.mjs`가 `../index.html`을 토스용으로 바꿔 `toss/src/`에 만들어요. 자세한 내용은 `toss/README.md`를 봐요. appName은 `halmang`(변경 불가).
+- 저장은 꼭 `lsGet/lsSet/lsRemove`와 `files`를 거쳐야 토스 `Storage`로 가요. 새 저장 키를 만들면 `toss/bridge.js`의 `KEYS`에도 넣어요.
+- 새 팝업·시트를 만들면 Escape 처리와 `isOverlayOpen()`에 넣어요. 토스 뒤로가기가 그 순서를 그대로 써요.

@@ -1,0 +1,17 @@
+{
+  "name": "halmang-toss",
+  "private": true,
+  "type": "module",
+  "description": "할망수첩 앱인토스(토스 미니앱) 빌드. 웹 버전(../index.html)을 그대로 가져와 토스용으로 묶어요.",
+  "scripts": {
+    "gen": "node prepare.mjs",
+    "dev": "node prepare.mjs && vite --host",
+    "build": "node prepare.mjs && vite build && ait build"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "3.13.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  }
+}
