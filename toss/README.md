@@ -31,7 +31,7 @@ npm run build
 ## 콘솔 입력
 
 - appName: `halmang` (한 번 등록하면 못 바꿔요. `apps-in-toss.config.ts`와 같아야 해요)
-- 앱 로고: `logo-600.png` (600×600, 정사각형, 불투명 배경. 원본은 `logo.svg`)
+- 앱 로고: `logo-600.png` (600×600, 정사각형, 불투명 배경. 웹 버전 `icons/icon-512.png`와 같은 로고예요)
 
 ## 검토 요청 전 토스 앱에서 확인할 것 (QR 테스트)
 
